@@ -21,13 +21,11 @@ interface DayData {
 }
 
 const App: React.FC = () => {
-  // Chave de armazenamento única e consistente
-  const STORAGE_KEY = 'CHRONO_STATION_DATA_V8';
+  const STORAGE_KEY = 'CHRONO_STATION_DATA_V9';
   
   const createEmptySlots = () =>
     INITIAL_TIMES.map((time, index) => ({ id: index, time, value: '' }));
 
-  // Estado Principal
   const [dataByDate, setDataByDate] = useState<Record<string, DayData>>(() => {
     try {
       const saved = localStorage.getItem(STORAGE_KEY);
@@ -40,7 +38,8 @@ const App: React.FC = () => {
   const [selectedDate, setSelectedDate] = useState<Date>(new Date());
   const [focusIndex, setFocusIndex] = useState<number>(0);
   
-  // Chave de revisão para forçar o React a resetar o DOM dos inputs
+  // A 'revision' é o segredo para os botões funcionarem: 
+  // ao mudar o número, o React descarta os inputs antigos e cria novos (limpos).
   const [revision, setRevision] = useState(0);
 
   const dateKey = useMemo(() => {
@@ -50,7 +49,6 @@ const App: React.FC = () => {
     return `${y}-${m}-${d}`;
   }, [selectedDate]);
 
-  // Persistência automática
   useEffect(() => {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(dataByDate));
   }, [dataByDate]);
@@ -80,31 +78,26 @@ const App: React.FC = () => {
   const handleClear = () => {
     if (!window.confirm('Tem certeza que deseja limpar todos os campos deste dia?')) return;
     
-    // 1. Criamos o novo estado vazio para este dia
+    // Atualização imediata do LocalStorage para evitar conflito
     const emptyDay = { slots: createEmptySlots(), notes: '' };
     const nextFullData = { ...dataByDate, [dateKey]: emptyDay };
-    
-    // 2. Limpamos o LocalStorage MANUALMENTE antes de atualizar o estado (Evita sobrescrita)
     localStorage.setItem(STORAGE_KEY, JSON.stringify(nextFullData));
     
-    // 3. Atualizamos o estado
     setDataByDate(nextFullData);
-    
-    // 4. Incrementamos a revisão para forçar o React a reconstruir o formulário (limpa os inputs na tela)
-    setRevision(r => r + 1);
+    setRevision(r => r + 1); // Incremento da key força re-renderização total
     setFocusIndex(0);
   };
 
   // ✅ BOTÃO EXCLUIR (Remove registro do banco)
   const handleDeleteDay = () => {
-    if (!window.confirm('Excluir permanentemente o registro de ' + selectedDate.toLocaleDateString('pt-BR') + '?')) return;
+    const formattedDate = selectedDate.toLocaleDateString('pt-BR');
+    if (!window.confirm(`Excluir permanentemente o registro de ${formattedDate}?`)) return;
     
     const nextFullData = { ...dataByDate };
     delete nextFullData[dateKey];
     
     localStorage.setItem(STORAGE_KEY, JSON.stringify(nextFullData));
     setDataByDate(nextFullData);
-    
     setRevision(r => r + 1);
     setFocusIndex(0);
   };
@@ -167,14 +160,15 @@ const App: React.FC = () => {
         {/* GRID PRINCIPAL */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
           
-          {/* LADO ESQUERDO */}
+          {/* LADO ESQUERDO: RELÓGIO AJUSTADO */}
           <div className="lg:col-span-3 space-y-8">
-            <div className="bg-[#151E32] border border-slate-800 rounded-[2.5rem] p-8 shadow-2xl text-center relative overflow-hidden">
+            <div className="bg-[#151E32] border border-slate-800 rounded-[3rem] p-10 shadow-2xl text-center relative overflow-hidden group">
               <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/5 to-transparent"></div>
-              <h1 className="text-6xl font-mono font-bold text-white mb-2 tracking-tighter drop-shadow-[0_0_15px_rgba(34,211,238,0.4)]">
+              {/* Fonte reduzida para text-5xl para melhor equilíbrio visual conforme solicitado */}
+              <h1 className="text-5xl font-mono font-bold text-white mb-4 tracking-tighter drop-shadow-[0_0_10px_rgba(255,255,255,0.2)]">
                 {currentTime.toLocaleTimeString('pt-BR', { hour12: false })}
               </h1>
-              <p className="text-[10px] text-slate-500 uppercase font-black tracking-widest">
+              <p className="text-[11px] text-slate-400 uppercase font-black tracking-[0.2em]">
                 {currentTime.toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long' })}
               </p>
             </div>
@@ -182,11 +176,11 @@ const App: React.FC = () => {
             <TimeCalculator />
           </div>
 
-          {/* COLUNA CENTRAL (O coração da agenda) */}
+          {/* COLUNA CENTRAL: AGENDA COM KEY DE REVISÃO */}
           <div className="lg:col-span-6">
             <div 
               className="bg-[#151E32] border border-slate-800 rounded-[2.5rem] p-10 shadow-2xl h-full border-b-4 border-b-cyan-500/10" 
-              key={`agenda-${dateKey}-${revision}`}
+              key={`agenda-container-${dateKey}-${revision}`}
             >
               <div className="flex items-center justify-between mb-10">
                 <div className="flex items-center gap-4">
@@ -245,7 +239,7 @@ const App: React.FC = () => {
           <div className="lg:col-span-3 space-y-8">
             <CalendarWidget selectedDate={selectedDate} onDateSelect={setSelectedDate} />
             <DateDetails 
-              key={`notes-${dateKey}-${revision}`}
+              key={`notes-container-${dateKey}-${revision}`}
               notes={currentDayData.notes} 
               setNotes={handleNotesChange} 
               selectedDate={selectedDate} 
@@ -260,8 +254,8 @@ const App: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
-          <BenefitTracker title="Vale Alimentação" storageKey="benefit_va_v8" />
-          <BenefitTracker title="Vale Transporte" storageKey="benefit_vt_v8" />
+          <BenefitTracker title="Vale Alimentação" storageKey="benefit_va_v9" />
+          <BenefitTracker title="Vale Transporte" storageKey="benefit_vt_v9" />
         </div>
 
         <TimeTracker />
