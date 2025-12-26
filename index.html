@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChronoAgenda - Dashboard Profissional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        dark: {
+                            900: '#080C14',
+                            800: '#0B1120',
+                            700: '#151E32',
+                            600: '#1E293B',
+                        },
+                        accent: '#22D3EE'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #0B1120;
+            color: #E2E8F0;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+        @keyframes scroll {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .ticker-track {
+            display: flex;
+            width: fit-content;
+            animation: scroll 30s linear infinite;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0B1120; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #22D3EE; }
+        
+        /* Previne o "flash" branco antes de carregar */
+        #root:empty {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background: #0B1120;
+            color: #22D3EE;
+            font-family: sans-serif;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div id="root">Carregando Dashboard...</div>
+    
+    <script type="text/javascript">
+        // Aviso amigável caso o usuário abra o arquivo diretamente (file://)
+        if (window.location.protocol === 'file:') {
+            document.getElementById('root').innerHTML = `
+                <div style="padding: 40px; text-align: center; color: white;">
+                    <h2 style="color: #22D3EE">⚠️ Erro de Protocolo</h2>
+                    <p>O navegador bloqueia aplicativos React abertos diretamente como arquivo.</p>
+                    <p>Para funcionar em outro PC, você precisa rodar um <b>servidor local</b> (ex: Live Server do VS Code ou npx serve).</p>
+                </div>
+            `;
+        }
+    </script>
+
+    <script type="importmap">
+    {
+      "imports": {
+        "react-dom/": "https://esm.sh/react-dom@^19.2.3/",
+        "react/": "https://esm.sh/react@^19.2.3/",
+        "react": "https://esm.sh/react@^19.2.3",
+        "lucide-react": "https://esm.sh/lucide-react@^0.561.0"
+      }
+    }
+    </script>
+    <script type="module" src="/index.tsx"></script>
+</body>
+</html>
